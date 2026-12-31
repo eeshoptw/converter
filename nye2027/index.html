@@ -294,6 +294,7 @@ SHOWS.forEach(function(s,i){
   var b=document.createElement("button");b.type="button";b.className="ch";b.id="ch"+i;
   b.innerHTML='<div class="no">CH '+(i+1)+'</div><div class="city">'+s.city+'</div><div class="nm">'+s.name+'</div><div class="st" id="st'+i+'"></div>'+
     '<div class="nowline" id="now'+i+'"></div>'+
+    '<div class="nowline" id="next'+i+'"></div>'+
     '<div class="firstline">第一組：'+s.first+'</div>';
   b.onclick=function(){play(i);};
   var a=document.createElement("a");a.className="ytbtn";a.href=s.yt;a.target="_blank";a.rel="noopener";
@@ -333,6 +334,12 @@ function nowText(s){
   var cur=null;s.acts.forEach(function(a){if(now>=a[0])cur=a;});
   if(now<ls)return (cur?cur[1]:"現場進行中")+"（現場進行中，直播 "+fmt(ls)+" 才開始）";
   return cur?cur[1]:"直播中";
+}
+function nextText(s){
+  var now=taipeiNow().mins;
+  if(now>=s.end)return "無（已結束）";
+  var nxt=null;s.acts.forEach(function(a){if(!nxt&&a[0]>now)nxt=a;});
+  return nxt?fmt(nxt[0])+" "+nxt[1]:"無（最後一組演出中）";
 }
 function play(i,quiet){
   sel=i;var s=SHOWS[i];
@@ -497,6 +504,7 @@ function tick(){
   SHOWS.forEach(function(s,i){
     var el=document.getElementById("st"+i);
     document.getElementById("now"+i).textContent="現在："+nowText(s);
+    document.getElementById("next"+i).textContent="下一位："+nextText(s);
     if(now>=liveStart(s)&&now<s.end){
       var cur=null;s.acts.forEach(function(a){if(now>=a[0])cur=a;});
       el.className="st live";var t0=cur?cur[1].split(" ")[0]:"";el.textContent=(t0&&t0.length<=12)?t0+" 演出中":"直播中";
