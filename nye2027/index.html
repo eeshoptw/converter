@@ -192,8 +192,6 @@ h2{font-size:24px;font-weight:900;margin:26px 0 4px}
     <p class="hint">紅點＝直播已開播。點卡片就在上面直接播；還沒開播的場次會寫直播幾點才開始，紅色按鈕是開官方 YouTube。</p>
     <div class="grid" id="grid"></div>
 
-    <div id="detail"></div>
-
     <h2>全時段</h2>
     <p class="hint">十三場整合在同一條時間軸，紅色那列是現在進行中，點任一列就切到那一台。已過的時段直接拿掉，只看現在和之後。</p>
     <div id="timeline"></div>
@@ -300,7 +298,7 @@ function taipeiNow(){
   return {mins:mins,sec:+o.second,month:+o.month,day:day,hour:+o.hour%24,min:+o.minute};
 }
 var sel=-1;
-var grid=document.getElementById("grid"),detail=document.getElementById("detail");
+var grid=document.getElementById("grid");
 SHOWS.forEach(function(s,i){
   var w=document.createElement("div");w.className="chwrap";
   var b=document.createElement("button");b.type="button";b.className="ch";b.id="ch"+i;
@@ -372,18 +370,7 @@ document.getElementById("poff").onclick=function(){curFrame=null;
   document.getElementById("pbar").hidden=true;document.getElementById("idle").hidden=false;
   SHOWS.forEach(function(_,j){document.getElementById("ch"+j).classList.remove("sel");});
 };
-function renderDetail(){
-  if(sel<0){detail.innerHTML="";return;}
-  var s=SHOWS[sel],now=taipeiNow().mins;
-  var rows=s.acts.map(function(a,k){
-    var next=k+1<s.acts.length?s.acts[k+1][0]:s.end;
-    var cls=now>=a[0]&&now<next?"now":(now>=next?"past":"");
-    return '<li class="'+cls+'"><span class="tm">'+fmt(a[0])+'</span><span>'+a[1]+(cls==="now"?'<span class="tag">'+(now<liveStart(s)?"現場中・直播未開始":"現在")+'</span>':"")+'</span></li>';
-  }).join("");
-  detail.innerHTML='<div class="card"><h3>'+s.city+'・'+s.name+'</h3>'+
-    '<div class="meta"><b>'+fmt(s.start)+'–'+(s.endLabel||fmt(s.end))+'</b>｜'+s.place+(liveStart(s)>s.start?'<br>現場 '+fmt(s.start)+' 開始，直播 '+fmt(liveStart(s))+' 才開始':'')+(s.tv?'<br>電視：'+s.tv:'')+'<br>網路：'+s.net+(s.note?'<br>'+s.note:'')+'</div>'+
-    '<ul class="lineup">'+rows+'</ul></div>';
-}
+function renderDetail(){}
 // 各場節目時間表圖：有逐組時間的一場一張漂亮圖卡；宜蘭、台南未公布逐組時間不做
 var POSTER_COLORS=[["#3b2a8f","#7c2d6e"],["#0f4c81","#146b6b"],["#5b2a86","#9d2c5f"],["#7a2e0e","#b3541e"],["#123f7b","#5b2a86"],["#6d1f3c","#a83232"],["#14532d","#0f766e"],["#7c2d12","#9d2c5f"],["#1e3a8a","#0e7490"],["#581c87","#be185d"],["#713f12","#b45309"],["#164e63","#155e75"],["#4a044e","#831843"]];
 var posterSel=0,posterShowPast=false;
