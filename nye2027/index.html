@@ -183,7 +183,7 @@ h2{font-size:24px;font-weight:900;margin:26px 0 4px}
 
   <section id="paneTw">
     <h2>全時段</h2>
-    <p class="hint">十三個區每一場都列出來，紅色那列是現在進行中，點任一列就切到那一台。已過的時段先收起來，要看再點開。</p>
+    <p class="hint">十三場整合在同一條時間軸，紅色那列是現在進行中，點任一列就切到那一台。已過的時段先收起來，要看再點開。</p>
     <button type="button" class="pastbtn" id="tlPastBtn">已過時段・點開看</button>
     <div id="timeline" class="hidePast"></div>
 
@@ -417,20 +417,22 @@ function renderPosters(){
   });
 }
 renderPosters();
-// 全時段：十三個區每一場都列出來，依區分組
+// 全時段：十三場整合在同一條時間軸，依時間排序，不分區
 var tl=document.getElementById("timeline"),tlRows=[];
+var tlAll=[];
 SHOWS.forEach(function(s,i){
-  var g=document.createElement("div");g.className="tlgroup";
-  g.innerHTML='<h3>'+s.city+'<span class="meta">'+s.name+'｜'+fmt(s.start)+'–'+(s.endLabel||fmt(s.end))+'</span></h3>';
-  var ul=document.createElement("ul");ul.className="tl";g.appendChild(ul);tl.appendChild(g);
   s.acts.forEach(function(a,k){
     var end=k+1<s.acts.length?s.acts[k+1][0]:s.end;
-    var r={t:a[0],end:end,city:s.city,what:a[1],fw:a[2],show:i};
-    var li=document.createElement("li");if(r.fw)li.className="fw";
-    li.innerHTML='<span class="tm">'+fmt(r.t)+'</span><span class="ct">'+r.city+'</span><span class="what">'+r.what+(r.t<liveStart(s)?'（現場節目，直播 '+fmt(liveStart(s))+' 才開始）':'')+'</span>';
-    li.onclick=function(){play(r.show);};
-    r.el=li;ul.appendChild(li);tlRows.push(r);
+    tlAll.push({t:a[0],end:end,city:s.city,what:a[1],fw:a[2],show:i,live:liveStart(s)});
   });
+});
+tlAll.sort(function(a,b){return a.t-b.t||a.city.localeCompare(b.city,"zh-Hant");});
+var tlUl=document.createElement("ul");tlUl.className="tl";tl.appendChild(tlUl);
+tlAll.forEach(function(r){
+  var li=document.createElement("li");if(r.fw)li.className="fw";
+  li.innerHTML='<span class="tm">'+fmt(r.t)+'</span><span class="ct">'+r.city+'</span><span class="what">'+r.what+(r.t<r.live?'（現場節目，直播 '+fmt(r.live)+' 才開始）':'')+'</span>';
+  li.onclick=function(){play(r.show);};
+  r.el=li;tlUl.appendChild(li);tlRows.push(r);
 });
 var tlPastBtn=document.getElementById("tlPastBtn");
 if(tlPastBtn)tlPastBtn.onclick=function(){
