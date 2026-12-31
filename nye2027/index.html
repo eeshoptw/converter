@@ -106,6 +106,11 @@ h2{font-size:24px;font-weight:900;margin:26px 0 4px}
 .pchips button{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:9px 16px;font-size:16px;font-weight:800;cursor:pointer}
 .pchips button.on{background:var(--gold);color:#231a00;border-color:var(--gold)}
 .pastbtn{margin-top:12px;border:1px solid rgba(255,255,255,.4);background:rgba(6,8,32,.45);color:#e8ecff;border-radius:999px;padding:8px 16px;font-size:15px;font-weight:800;cursor:pointer}
+.tlgroup{margin-top:18px}
+.tlgroup h3{margin:0 0 8px;font-size:20px}
+.tlgroup h3 .meta{font-size:13px;color:var(--dim);font-weight:700;margin-left:8px}
+#timeline.hidePast li.past{display:none}
+
 .poster{position:relative;overflow:hidden;border-radius:22px;padding:22px 20px 16px;border:1px solid rgba(255,255,255,.28);
   box-shadow:0 14px 34px rgba(0,0,0,.38);isolation:isolate}
 .poster::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.85;
@@ -177,6 +182,11 @@ h2{font-size:24px;font-weight:900;margin:26px 0 4px}
   </div>
 
   <section id="paneTw">
+    <h2>全時段</h2>
+    <p class="hint">十三個區每一場都列出來，紅色那列是現在進行中，點任一列就切到那一台。已過的時段先收起來，要看再點開。</p>
+    <button type="button" class="pastbtn" id="tlPastBtn">已過時段・點開看</button>
+    <div id="timeline" class="hidePast"></div>
+
     <h2>節目時間表圖</h2>
     <p class="hint">點縣市看那一張就好，不全列。宜蘭、台南官方未公布逐組時間，就不做圖。出場時間以現場實際進行為主，如有異動依官方公告為準。</p>
     <div class="pchips" id="pchips"></div>
@@ -188,9 +198,6 @@ h2{font-size:24px;font-weight:900;margin:26px 0 4px}
 
     <div id="detail"></div>
 
-    <h2>整晚時間表</h2>
-    <p class="hint">十三場排在一起，紅色那列是現在進行中。點任一列就切到那一台。</p>
-    <ul class="tl" id="timeline"></ul>
   </section>
 
   <section id="paneWorld" hidden>
@@ -410,16 +417,26 @@ function renderPosters(){
   });
 }
 renderPosters();
-// 整晚時間表：七場合併排序
+// 全時段：十三個區每一場都列出來，依區分組
 var tl=document.getElementById("timeline"),tlRows=[];
-SHOWS.forEach(function(s,i){s.acts.forEach(function(a,k){var end=k+1<s.acts.length?s.acts[k+1][0]:s.end;tlRows.push({t:a[0],end:end,city:s.city,what:a[1],fw:a[2],show:i});});});
-tlRows.sort(function(a,b){return a.t-b.t;});
-tlRows.forEach(function(r){
-  var li=document.createElement("li");if(r.fw)li.className="fw";
-  li.innerHTML='<span class="tm">'+fmt(r.t)+'</span><span class="ct">'+r.city+'</span><span class="what">'+r.what+(r.t<liveStart(SHOWS[r.show])?'（現場節目，直播 '+fmt(liveStart(SHOWS[r.show]))+' 才開始）':'')+'</span>';
-  li.onclick=function(){play(r.show);};
-  r.el=li;tl.appendChild(li);
+SHOWS.forEach(function(s,i){
+  var g=document.createElement("div");g.className="tlgroup";
+  g.innerHTML='<h3>'+s.city+'<span class="meta">'+s.name+'｜'+fmt(s.start)+'–'+(s.endLabel||fmt(s.end))+'</span></h3>';
+  var ul=document.createElement("ul");ul.className="tl";g.appendChild(ul);tl.appendChild(g);
+  s.acts.forEach(function(a,k){
+    var end=k+1<s.acts.length?s.acts[k+1][0]:s.end;
+    var r={t:a[0],end:end,city:s.city,what:a[1],fw:a[2],show:i};
+    var li=document.createElement("li");if(r.fw)li.className="fw";
+    li.innerHTML='<span class="tm">'+fmt(r.t)+'</span><span class="ct">'+r.city+'</span><span class="what">'+r.what+(r.t<liveStart(s)?'（現場節目，直播 '+fmt(liveStart(s))+' 才開始）':'')+'</span>';
+    li.onclick=function(){play(r.show);};
+    r.el=li;ul.appendChild(li);tlRows.push(r);
+  });
 });
+var tlPastBtn=document.getElementById("tlPastBtn");
+if(tlPastBtn)tlPastBtn.onclick=function(){
+  var hide=tl.classList.toggle("hidePast");
+  tlPastBtn.textContent=hide?"已過時段・點開看":"收起已過時段";
+};
 var wl=document.getElementById("worldList"),wRows=[];
 WORLD.forEach(function(w){
   var li=document.createElement("li");
