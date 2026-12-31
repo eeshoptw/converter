@@ -109,7 +109,7 @@ h2{font-size:24px;font-weight:900;margin:26px 0 4px}
 .tlgroup{margin-top:18px}
 .tlgroup h3{margin:0 0 8px;font-size:20px}
 .tlgroup h3 .meta{font-size:13px;color:var(--dim);font-weight:700;margin-left:8px}
-#timeline.hidePast li.past{display:none}
+#timeline li.past{display:none}
 
 .poster{position:relative;overflow:hidden;border-radius:22px;padding:22px 20px 16px;border:1px solid rgba(255,255,255,.28);
   box-shadow:0 14px 34px rgba(0,0,0,.38);isolation:isolate}
@@ -182,11 +182,6 @@ h2{font-size:24px;font-weight:900;margin:26px 0 4px}
   </div>
 
   <section id="paneTw">
-    <h2>全時段</h2>
-    <p class="hint">十三場整合在同一條時間軸，紅色那列是現在進行中，點任一列就切到那一台。已過的時段先收起來，要看再點開。</p>
-    <button type="button" class="pastbtn" id="tlPastBtn">已過時段・點開看</button>
-    <div id="timeline" class="hidePast"></div>
-
     <h2>節目時間表圖</h2>
     <p class="hint">點縣市看那一張就好，不全列。宜蘭、台南官方未公布逐組時間，就不做圖。出場時間以現場實際進行為主，如有異動依官方公告為準。</p>
     <div class="pchips" id="pchips"></div>
@@ -197,6 +192,10 @@ h2{font-size:24px;font-weight:900;margin:26px 0 4px}
     <div class="grid" id="grid"></div>
 
     <div id="detail"></div>
+
+    <h2>全時段</h2>
+    <p class="hint">十三場整合在同一條時間軸，紅色那列是現在進行中，點任一列就切到那一台。已過的時段直接拿掉，只看現在和之後。</p>
+    <div id="timeline"></div>
 
   </section>
 
@@ -400,8 +399,8 @@ function renderPosters(){
       var li='<li class="'+cls+'"><span class="tm">'+fmt(a[0])+'</span><span>'+a[1]+(now>=a[0]&&now<next?'<span class="tag">現在</span>':"")+'</span></li>';
       if(isPast){pastRows+=li;pastCount++;}else rows+=li;
     });
-    if(pastCount)rows=(posterShowPast?pastRows:"")+rows;
-    var pastBtn=pastCount?'<button type="button" class="pastbtn" id="pastBtn">'+(posterShowPast?"收起已過時段":"已過時段 "+pastCount+" 組・點開看")+'</button>':"";
+    
+    var pastBtn="";
     html+='<article class="poster" style="--p1:'+c[0]+';--p2:'+c[1]+'">'+
       '<div class="phead"><div><div class="pcity">'+s.city+'</div><div class="pname">'+s.name+'</div>'+
       '<div class="pmeta">'+fmt(s.start)+'–'+(s.endLabel||fmt(s.end))+'｜'+s.place+(liveStart(s)>s.start?'｜直播 '+fmt(liveStart(s))+' 開始':'')+'</div></div>'+
@@ -434,11 +433,6 @@ tlAll.forEach(function(r){
   li.onclick=function(){play(r.show);};
   r.el=li;tlUl.appendChild(li);tlRows.push(r);
 });
-var tlPastBtn=document.getElementById("tlPastBtn");
-if(tlPastBtn)tlPastBtn.onclick=function(){
-  var hide=tl.classList.toggle("hidePast");
-  tlPastBtn.textContent=hide?"已過時段・點開看":"收起已過時段";
-};
 var wl=document.getElementById("worldList"),wRows=[];
 WORLD.forEach(function(w){
   var li=document.createElement("li");
