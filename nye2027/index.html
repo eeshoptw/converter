@@ -156,7 +156,7 @@ h2{font-size:24px;font-weight:900;margin:26px 0 4px}
       <div class="lab">距離 2027 還有</div>
       <div class="cd" id="cd">--:--:--</div>
       <div class="now">台北時間 <b id="nowt">--:--:--</b></div>
-      <button class="fwtest" id="fwTest" type="button">試放煙火（倒數到 0 點會自動放）</button>
+      <button class="fwtest" id="fwTest" type="button">試放煙火</button>
     </div>
     <div class="linebox">
       <a class="linebtn" href="https://reurl.cc/en85bb" target="_blank" rel="noopener">1/1 蝦皮活動日大特價<small>加入蝦皮 LINE 群組・領更多優惠</small></a>
@@ -172,6 +172,7 @@ h2{font-size:24px;font-weight:900;margin:26px 0 4px}
       <div class="pbar" id="pbar" hidden>
         <div class="t" id="ptitle"></div>
         <a id="popen" href="#" target="_blank" rel="noopener">▶ 在 YouTube 開啟</a>
+        <button id="psound" type="button">🔊 開聲音</button>
         <button id="poff" type="button">關掉直播</button>
       </div>
     </div>
@@ -324,13 +325,17 @@ function startVideo(id){
   var sc=document.getElementById("screen");
   sc.innerHTML="";
   var f=document.createElement("iframe");
-  f.src="https://www.youtube.com/embed/"+id+"?autoplay=1&playsinline=1&rel=0&origin="+encodeURIComponent(location.origin);
+  f.src="https://www.youtube.com/embed/"+id+"?autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1&origin="+encodeURIComponent(location.origin);
   f.title="YouTube 直播";
   f.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
   f.allowFullscreen=true;
   f.referrerPolicy="strict-origin-when-cross-origin";
   sc.appendChild(f);
+  curFrame=f;
+  f.onload=function(){ytCmd("playVideo");setTimeout(function(){ytCmd("unMute");ytCmd("setVolume",[100]);ytCmd("playVideo");},900);setTimeout(function(){ytCmd("playVideo");},2200);};
 }
+var curFrame=null;
+function ytCmd(fn,args){if(curFrame&&curFrame.contentWindow)curFrame.contentWindow.postMessage(JSON.stringify({event:"command",func:fn,args:args||[]}),"https://www.youtube.com");}
 function showEmbed(title,watch,id){
   document.getElementById("idle").hidden=true;
   var sc=document.getElementById("screen");sc.hidden=false;
@@ -360,7 +365,8 @@ function play(i,quiet){
   renderDetail();tick();
   if(!quiet)document.getElementById("player").scrollIntoView({behavior:"smooth",block:"start"});
 }
-document.getElementById("poff").onclick=function(){
+document.getElementById("psound").onclick=function(){ytCmd("unMute");ytCmd("setVolume",[100]);ytCmd("playVideo");};
+document.getElementById("poff").onclick=function(){curFrame=null;
   sel=-1;curId=null;
   document.getElementById("screen").innerHTML="";
   document.getElementById("screen").hidden=true;
