@@ -172,7 +172,6 @@ h2{font-size:24px;font-weight:900;margin:26px 0 4px}
       <div class="pbar" id="pbar" hidden>
         <div class="t" id="ptitle"></div>
         <a id="popen" href="#" target="_blank" rel="noopener">▶ 在 YouTube 開啟</a>
-        <button id="psound" type="button">🔊 開聲音</button>
         <button id="poff" type="button">關掉直播</button>
       </div>
     </div>
@@ -332,7 +331,7 @@ function startVideo(id,unmuted){
     sc.appendChild(f);
     curFrame=f;
   }
-  curFrame.src="https://www.youtube.com/embed/"+id+"?autoplay=1&mute="+(unmuted?"0":"1")+"&playsinline=1&rel=0";
+  curFrame.src="https://www.youtube.com/embed/"+id+"?autoplay=1&mute=0&playsinline=1&rel=0";
 }
 function showEmbed(title,watch,id){
   document.getElementById("idle").hidden=true;
@@ -363,7 +362,6 @@ function play(i,quiet){
   renderDetail();tick();
   if(!quiet)document.getElementById("player").scrollIntoView({behavior:"smooth",block:"start"});
 }
-document.getElementById("psound").onclick=function(){if(curId)startVideo(curId,true);};
 document.getElementById("poff").onclick=function(){curFrame=null;
   sel=-1;curId=null;
   document.getElementById("screen").innerHTML="";
@@ -549,7 +547,7 @@ function tick(){
   }
 }
 tick();setInterval(tick,1000);
-// 進頁先靜音自動播台北台（手機擋有聲自動播，自動開聲音反而會被暫停）；聲音按「開聲音」。
+// 預設開聲音：點台在使用者手勢內載入有聲自動播，不另外放開聲音鈕。
 play(0,true);
 </script>
 </body>
