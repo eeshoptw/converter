@@ -315,24 +315,25 @@ function videoId(s){return s.yt.split("v=")[1];}
 function liveStart(s){return s.liveStart||s.start;}
 // 播放器：點台才建 iframe 直接播。YT 153 錯誤是嵌入沒送 Referer，
 // 所以 iframe 要帶 referrerpolicy，網址帶 origin，head 也加 referrer meta。
-var curId=null;
-function startVideo(id){
-  if(id===curId)return;
+var curId=null,curFrame=null;
+// 手機自動播關鍵：同一個 iframe 常駐重用，allow/referrerpolicy 先設好、
+// 先進 DOM，最後才設 src。舊版先設 src 才補 allow，手機判定沒授權 autoplay 就擋下。
+function startVideo(id,unmuted){
+  if(id===curId&&!unmuted)return;
   curId=id;
   var sc=document.getElementById("screen");
-  sc.innerHTML="";
-  var f=document.createElement("iframe");
-  f.src="https://www.youtube.com/embed/"+id+"?autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1&origin="+encodeURIComponent(location.origin);
-  f.title="YouTube 直播";
-  f.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
-  f.allowFullscreen=true;
-  f.referrerPolicy="strict-origin-when-cross-origin";
-  sc.appendChild(f);
-  curFrame=f;
-  f.onload=function(){ytCmd("mute");ytCmd("playVideo");setTimeout(function(){ytCmd("mute");ytCmd("playVideo");},900);setTimeout(function(){ytCmd("playVideo");},2200);};
+  if(!curFrame||!curFrame.isConnected){
+    sc.innerHTML="";
+    var f=document.createElement("iframe");
+    f.title="YouTube 直播";
+    f.setAttribute("allow","accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
+    f.setAttribute("allowfullscreen","");
+    f.setAttribute("referrerpolicy","strict-origin-when-cross-origin");
+    sc.appendChild(f);
+    curFrame=f;
+  }
+  curFrame.src="https://www.youtube.com/embed/"+id+"?autoplay=1&mute="+(unmuted?"0":"1")+"&playsinline=1&rel=0";
 }
-var curFrame=null;
-function ytCmd(fn,args){if(curFrame&&curFrame.contentWindow)curFrame.contentWindow.postMessage(JSON.stringify({event:"command",func:fn,args:args||[]}),"https://www.youtube.com");}
 function showEmbed(title,watch,id){
   document.getElementById("idle").hidden=true;
   var sc=document.getElementById("screen");sc.hidden=false;
@@ -362,7 +363,7 @@ function play(i,quiet){
   renderDetail();tick();
   if(!quiet)document.getElementById("player").scrollIntoView({behavior:"smooth",block:"start"});
 }
-document.getElementById("psound").onclick=function(){ytCmd("unMute");ytCmd("setVolume",[100]);ytCmd("playVideo");};
+document.getElementById("psound").onclick=function(){if(curId)startVideo(curId,true);};
 document.getElementById("poff").onclick=function(){curFrame=null;
   sel=-1;curId=null;
   document.getElementById("screen").innerHTML="";
