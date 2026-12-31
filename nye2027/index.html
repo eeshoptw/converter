@@ -102,6 +102,9 @@ h2{font-size:24px;font-weight:900;margin:26px 0 4px}
 .world .tm{min-width:92px;font-size:14px}
 .world li{flex-wrap:wrap}
 .posters{display:grid;gap:20px;margin-top:14px}
+.pchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pchips button{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:9px 16px;font-size:16px;font-weight:800;cursor:pointer}
+.pchips button.on{background:var(--gold);color:#231a00;border-color:var(--gold)}
 .poster{position:relative;overflow:hidden;border-radius:22px;padding:22px 20px 16px;border:1px solid rgba(255,255,255,.28);
   box-shadow:0 14px 34px rgba(0,0,0,.38);isolation:isolate}
 .poster::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.85;
@@ -173,15 +176,16 @@ h2{font-size:24px;font-weight:900;margin:26px 0 4px}
   </div>
 
   <section id="paneTw">
+    <h2>節目時間表圖</h2>
+    <p class="hint">點縣市看那一張就好，不全列。宜蘭、台南官方未公布逐組時間，就不做圖。出場時間以現場實際進行為主，如有異動依官方公告為準。</p>
+    <div class="pchips" id="pchips"></div>
+    <div class="posters" id="posters"></div>
+
     <h2>選台</h2>
     <p class="hint">紅點＝直播已開播。點卡片就在上面直接播；還沒開播的場次會寫直播幾點才開始，紅色按鈕是開官方 YouTube。</p>
     <div class="grid" id="grid"></div>
 
     <div id="detail"></div>
-
-    <h2>各場節目時間表圖</h2>
-    <p class="hint">有公布逐組時間的場次，一場一張圖。宜蘭、台南官方未公布逐組時間，就不做圖。出場時間以現場實際進行為主，如有異動依官方公告為準。</p>
-    <div class="posters" id="posters"></div>
 
     <h2>整晚時間表</h2>
     <p class="hint">十三場排在一起，紅色那列是現在進行中。點任一列就切到那一台。</p>
@@ -342,7 +346,7 @@ function nextText(s){
   return nxt?fmt(nxt[0])+" "+nxt[1]:"無（最後一組演出中）";
 }
 function play(i,quiet){
-  sel=i;var s=SHOWS[i];
+  sel=i;var s=SHOWS[i];if(s.city!=="宜蘭"&&s.city!=="台南"){posterSel=i;renderPosters();}
   showEmbed(s.city+"跨年直播",s.yt,videoId(s));
   document.getElementById("ptitle").textContent="CH "+(i+1)+"・"+s.city+" "+s.name;
   SHOWS.forEach(function(_,j){document.getElementById("ch"+j).classList.toggle("sel",j===i);});
@@ -370,9 +374,14 @@ function renderDetail(){
 }
 // 各場節目時間表圖：有逐組時間的一場一張漂亮圖卡；宜蘭、台南未公布逐組時間不做
 var POSTER_COLORS=[["#3b2a8f","#7c2d6e"],["#0f4c81","#146b6b"],["#5b2a86","#9d2c5f"],["#7a2e0e","#b3541e"],["#123f7b","#5b2a86"],["#6d1f3c","#a83232"],["#14532d","#0f766e"],["#7c2d12","#9d2c5f"],["#1e3a8a","#0e7490"],["#581c87","#be185d"],["#713f12","#b45309"],["#164e63","#155e75"],["#4a044e","#831843"]];
+var posterSel=0;
 function renderPosters(){
   var box=document.getElementById("posters"),now=taipeiNow().mins,html="";
+  var chips=document.getElementById("pchips");
+  if(chips){chips.innerHTML=SHOWS.map(function(s,i){return (s.city==="宜蘭"||s.city==="台南")?"":'<button type="button" data-poster="'+i+'" class="'+(i===posterSel?"on":"")+'">'+s.city+'</button>';}).join("");
+    chips.querySelectorAll("[data-poster]").forEach(function(b){b.onclick=function(){posterSel=+b.getAttribute("data-poster");renderPosters();};});}
   SHOWS.forEach(function(s,i){
+    if(i!==posterSel)return;
     if(s.city==="宜蘭"||s.city==="台南")return;
     var c=POSTER_COLORS[i%POSTER_COLORS.length];
     var rows=s.acts.map(function(a,k){
