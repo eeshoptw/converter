@@ -329,7 +329,7 @@ function startVideo(id){
   f.referrerPolicy="strict-origin-when-cross-origin";
   sc.appendChild(f);
   curFrame=f;
-  f.onload=function(){ytCmd("playVideo");setTimeout(function(){ytCmd("unMute");ytCmd("setVolume",[100]);ytCmd("playVideo");},900);setTimeout(function(){ytCmd("playVideo");},2200);};
+  f.onload=function(){ytCmd("mute");ytCmd("playVideo");setTimeout(function(){ytCmd("mute");ytCmd("playVideo");},900);setTimeout(function(){ytCmd("playVideo");},2200);};
 }
 var curFrame=null;
 function ytCmd(fn,args){if(curFrame&&curFrame.contentWindow)curFrame.contentWindow.postMessage(JSON.stringify({event:"command",func:fn,args:args||[]}),"https://www.youtube.com");}
@@ -548,7 +548,8 @@ function tick(){
   }
 }
 tick();setInterval(tick,1000);
-// 不預先載入影片：沒點就沒有播放鈕，點了哪台就直接有聲播那台。
+// 進頁先靜音自動播台北台（手機擋有聲自動播，自動開聲音反而會被暫停）；聲音按「開聲音」。
+play(0,true);
 </script>
 </body>
 </html>
