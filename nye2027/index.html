@@ -550,5 +550,11 @@ tick();setInterval(tick,1000);
 // 預設開聲音：點台在使用者手勢內載入有聲自動播，不另外放開聲音鈕。
 play(0,true);
 </script>
+<script>
+(function(){var k='eeshoptw-nye2027-views-q3m8/page';try{
+if(location.hash==='#views-q3m8'){fetch('https://abacus.jasoncameron.dev/info/'+k).then(function(r){return r.json()}).then(function(d){var e=document.createElement('div');e.textContent='看過：'+(d.value||0)+' 次';e.style.cssText='position:fixed;inset:auto 12px 12px auto;z-index:99999;background:#111;color:#fff;padding:10px 14px;border-radius:10px;font-size:16px';document.body.appendChild(e)}).catch(function(){})}
+else{fetch('https://abacus.jasoncameron.dev/hit/'+k,{keepalive:true}).catch(function(){})}
+}catch(e){}})();
+</script>
 </body>
 </html>
