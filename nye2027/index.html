@@ -479,7 +479,7 @@ function launchFireworks(seconds){
   if(!fwRunning){fwRunning=true;requestAnimationFrame(fwFrame);}
 }
 window.addEventListener("resize",function(){if(fwRunning)fwResize();});
-document.getElementById("fwTest").onclick=function(){launchFireworks(12);};
+document.getElementById("fwTest").onclick=function(){launchFireworks(5);};
 // 倒數與狀態
 function pad(n){return (n<10?"0":"")+n;}
 function tick(){
@@ -514,7 +514,7 @@ function tick(){
   });
   if(n.sec===0){renderPosters();if(sel>=0)renderDetail();}
   if(!fwAutoFired&&n.month===1&&n.day===1&&n.hour===0&&n.min<2){
-    fwAutoFired=true;launchFireworks(90);
+    fwAutoFired=true;launchFireworks(20);
   }
 }
 tick();setInterval(tick,1000);
