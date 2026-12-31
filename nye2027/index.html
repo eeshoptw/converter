@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="data:,">
 <title>2027跨年直播遙控器</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -302,33 +303,25 @@ SHOWS.forEach(function(s,i){
 function videoId(s){return s.yt.split("v=")[1];}
 // 現場開始時間和直播開播時間分開算（例：新北現場 16:00、直播 19:00 才開始）
 function liveStart(s){return s.liveStart||s.start;}
-// 播放器只建一次、之後重複用：點台就直接換片播放，不重載 iframe、不另外蓋播放鈕。
-// 音量預設打開：每次點台都 unMute＋音量 100＋playVideo，在點擊當下執行。
-var ytPlayer=null,ytReady=false,pendingId=null,curId=null;
+// 播放器：點台才建 iframe 直接播。YT 153 錯誤是嵌入沒送 Referer，
+// 所以 iframe 要帶 referrerpolicy，網址帶 origin，head 也加 referrer meta。
+var curId=null;
 function startVideo(id){
-  if(!ytReady){pendingId=id;return;}
-  if(id!==curId){curId=id;ytPlayer.loadVideoById(id);}
-  ytPlayer.unMute();ytPlayer.setVolume(100);ytPlayer.playVideo();
+  if(id===curId)return;
+  curId=id;
+  var sc=document.getElementById("screen");
+  sc.innerHTML="";
+  var f=document.createElement("iframe");
+  f.src="https://www.youtube.com/embed/"+id+"?autoplay=1&playsinline=1&rel=0&origin="+encodeURIComponent(location.origin);
+  f.title="YouTube 直播";
+  f.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+  f.allowFullscreen=true;
+  f.referrerPolicy="strict-origin-when-cross-origin";
+  sc.appendChild(f);
 }
-window.onYouTubeIframeAPIReady=function(){
-  ytPlayer=new YT.Player("ytplayer",{
-    width:"100%",height:"100%",
-    playerVars:{autoplay:0,mute:0,playsinline:1,rel:0},
-    events:{onReady:function(){
-      ytReady=true;
-      if(pendingId){var id=pendingId;pendingId=null;startVideo(id);}
-    }}
-  });
-};
-(function(){
-  var tag=document.createElement("script");
-  tag.src="https://www.youtube.com/iframe_api";
-  document.head.appendChild(tag);
-})();
 function showEmbed(title,watch,id){
   document.getElementById("idle").hidden=true;
   var sc=document.getElementById("screen");sc.hidden=false;
-  if(ytReady&&sc.clientWidth)ytPlayer.setSize(sc.clientWidth,Math.round(sc.clientWidth*9/16));
   document.getElementById("popen").href=watch;
   document.getElementById("pbar").hidden=false;
   startVideo(id);
@@ -350,8 +343,8 @@ function play(i,quiet){
   if(!quiet)document.getElementById("player").scrollIntoView({behavior:"smooth",block:"start"});
 }
 document.getElementById("poff").onclick=function(){
-  sel=-1;pendingId=null;curId=null;
-  if(ytReady)ytPlayer.stopVideo();
+  sel=-1;curId=null;
+  document.getElementById("screen").innerHTML="";
   document.getElementById("screen").hidden=true;
   document.getElementById("pbar").hidden=true;document.getElementById("idle").hidden=false;
   SHOWS.forEach(function(_,j){document.getElementById("ch"+j).classList.remove("sel");});
