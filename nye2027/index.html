@@ -105,6 +105,7 @@ h2{font-size:24px;font-weight:900;margin:26px 0 4px}
 .pchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .pchips button{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:9px 16px;font-size:16px;font-weight:800;cursor:pointer}
 .pchips button.on{background:var(--gold);color:#231a00;border-color:var(--gold)}
+.pastbtn{margin-top:12px;border:1px solid rgba(255,255,255,.4);background:rgba(6,8,32,.45);color:#e8ecff;border-radius:999px;padding:8px 16px;font-size:15px;font-weight:800;cursor:pointer}
 .poster{position:relative;overflow:hidden;border-radius:22px;padding:22px 20px 16px;border:1px solid rgba(255,255,255,.28);
   box-shadow:0 14px 34px rgba(0,0,0,.38);isolation:isolate}
 .poster::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.85;
@@ -374,29 +375,36 @@ function renderDetail(){
 }
 // 各場節目時間表圖：有逐組時間的一場一張漂亮圖卡；宜蘭、台南未公布逐組時間不做
 var POSTER_COLORS=[["#3b2a8f","#7c2d6e"],["#0f4c81","#146b6b"],["#5b2a86","#9d2c5f"],["#7a2e0e","#b3541e"],["#123f7b","#5b2a86"],["#6d1f3c","#a83232"],["#14532d","#0f766e"],["#7c2d12","#9d2c5f"],["#1e3a8a","#0e7490"],["#581c87","#be185d"],["#713f12","#b45309"],["#164e63","#155e75"],["#4a044e","#831843"]];
-var posterSel=0;
+var posterSel=0,posterShowPast=false;
 function renderPosters(){
   var box=document.getElementById("posters"),now=taipeiNow().mins,html="";
   var chips=document.getElementById("pchips");
   if(chips){chips.innerHTML=SHOWS.map(function(s,i){return (s.city==="宜蘭"||s.city==="台南")?"":'<button type="button" data-poster="'+i+'" class="'+(i===posterSel?"on":"")+'">'+s.city+'</button>';}).join("");
-    chips.querySelectorAll("[data-poster]").forEach(function(b){b.onclick=function(){posterSel=+b.getAttribute("data-poster");renderPosters();};});}
+    chips.querySelectorAll("[data-poster]").forEach(function(b){b.onclick=function(){posterSel=+b.getAttribute("data-poster");posterShowPast=false;renderPosters();};});}
   SHOWS.forEach(function(s,i){
     if(i!==posterSel)return;
     if(s.city==="宜蘭"||s.city==="台南")return;
     var c=POSTER_COLORS[i%POSTER_COLORS.length];
-    var rows=s.acts.map(function(a,k){
+    var pastRows="",rows="",pastCount=0;
+    s.acts.forEach(function(a,k){
       var next=k+1<s.acts.length?s.acts[k+1][0]:s.end;
-      var cls=(a[2]?"fw ":"")+(now>=a[0]&&now<next?"now":(now>=next?"past":""));
-      return '<li class="'+cls+'"><span class="tm">'+fmt(a[0])+'</span><span>'+a[1]+(now>=a[0]&&now<next?'<span class="tag">現在</span>':"")+'</span></li>';
-    }).join("");
+      var isPast=now>=next;
+      var cls=(a[2]?"fw ":"")+(now>=a[0]&&now<next?"now":(isPast?"past":""));
+      var li='<li class="'+cls+'"><span class="tm">'+fmt(a[0])+'</span><span>'+a[1]+(now>=a[0]&&now<next?'<span class="tag">現在</span>':"")+'</span></li>';
+      if(isPast){pastRows+=li;pastCount++;}else rows+=li;
+    });
+    if(pastCount)rows=(posterShowPast?pastRows:"")+rows;
+    var pastBtn=pastCount?'<button type="button" class="pastbtn" id="pastBtn">'+(posterShowPast?"收起已過時段":"已過時段 "+pastCount+" 組・點開看")+'</button>':"";
     html+='<article class="poster" style="--p1:'+c[0]+';--p2:'+c[1]+'">'+
       '<div class="phead"><div><div class="pcity">'+s.city+'</div><div class="pname">'+s.name+'</div>'+
       '<div class="pmeta">'+fmt(s.start)+'–'+(s.endLabel||fmt(s.end))+'｜'+s.place+(liveStart(s)>s.start?'｜直播 '+fmt(liveStart(s))+' 開始':'')+'</div></div>'+
       '<button type="button" class="pwatch" data-play="'+i+'">▶ 看'+s.city+'直播</button></div>'+
-      '<ul class="pacts">'+rows+'</ul>'+
+      pastBtn+'<ul class="pacts">'+rows+'</ul>'+
       '<p class="pnote">※ 出場時間以現場實際進行為主，如有異動依官方公告為準</p></article>';
   });
   box.innerHTML=html;
+  var pb=document.getElementById("pastBtn");
+  if(pb)pb.onclick=function(){posterShowPast=!posterShowPast;renderPosters();};
   box.querySelectorAll("[data-play]").forEach(function(b){
     b.onclick=function(){play(+b.getAttribute("data-play"));};
   });
