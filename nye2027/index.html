@@ -51,6 +51,7 @@ h1 .y{color:var(--gold);font-family:"Archivo Black","Noto Sans TC",sans-serif}
 .player{background:#000;border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .player .screen{aspect-ratio:16/9;width:100%;position:relative}
 .player iframe{width:100%;height:100%;border:0;display:block}
+.pbar button.on{background:var(--red);color:#fff}
 .player .idle{aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--dim);text-align:center;padding:20px}
 .player .idle .big{font-size:24px;font-weight:900;color:var(--ink)}
 .pbar{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card);flex-wrap:wrap}
@@ -171,7 +172,7 @@ h2{font-size:24px;font-weight:900;margin:26px 0 4px}
       <div class="screen" id="screen" hidden><div id="ytplayer"></div></div>
       <div class="pbar" id="pbar" hidden>
         <div class="t" id="ptitle"></div>
-        <a id="popen" href="#" target="_blank" rel="noopener">▶ 在 YouTube 開啟</a>
+        <button id="psw1" type="button" hidden>直播 1</button><button id="psw2" type="button" hidden>直播 2</button><a id="popen" href="#" target="_blank" rel="noopener">▶ 在 YouTube 開啟</a>
         <button id="poff" type="button">關掉直播</button>
       </div>
     </div>
@@ -246,7 +247,7 @@ var SHOWS=[
   acts:[[M(18),"Breaking Bad Crew × Beacon Studio、DJ Double K 暖場"],[M(19),"理想混蛋 開場"],[M(19,40),"蔡亞露"],[M(19,55),"TRASH"],[M(20,25),"公館青少年"],[M(20,50),"icyball 冰球樂團"],[M(21,20),"陳忻玥"],[M(21,35),"大嘻哈3（俞丞、CED、tiana）"],[M(21,50),"粗大Band"],[M(22,10),"ARKis"],[M(22,30),"孫淑媚"],[M(22,50),"GENBLUE 幻藍小熊"],[M(23,15),"周湯豪 倒數前壓軸"],[M(23,50),"市長致詞與倒數"],[M(0),"跨年煙火 180 秒",1],[M(0,5),"美秀集團 2027 第一唱"],[M(0,40),"大嘻哈3（寶寶熊、VEWS）"]]},
  {city:"雲林",first:"19:20 Dance Force 舞朝",name:"劍湖山・名偵探柯南跨年夜狂歡",place:"劍湖山世界",start:M(19,20),end:M(0,30),endLabel:"未公布",
   tv:"",net:"劍湖山世界 YouTube、民視新聞網 YouTube",
-  yt:"https://www.youtube.com/watch?v=rOB_dCrOqlY",
+  yt:"https://www.youtube.com/watch?v=rOB_dCrOqlY",yt2:"https://www.youtube.com/watch?v=PSFGwBnU3FQ",
   acts:[[M(19,20),"Dance Force 舞朝"],[M(19,40),"安勍"],[M(20),"林姍"],[M(20,30),"陳淑萍"],[M(20,50),"築夢者"],[M(21),"蕭玉芬"],[M(21,30),"朱宇青"],[M(21,50),"杜忻恬"],[M(22,20),"琳誼 Ring"],[M(22,40),"Ray 黃霆睿"],[M(23),"翁立友"],[M(23,54),"600 架無人機＋888 秒跨年大秀",1],[M(0,10),"李子森"]]},
  {city:"嘉義",first:"18:05 ANGIE 安吉",name:"迎接2027嘉義市跨年晚會・綻放",place:"嘉義市立體育場",start:M(18),end:M(0,30),
   tv:"AMC 電影台 CH69、中華電信 MOD CH619",net:"嘉義+1 We Chiayi YouTube、Facebook",
@@ -334,6 +335,7 @@ function startVideo(id,unmuted){
   curFrame.src="https://www.youtube.com/embed/"+id+"?autoplay=1&mute=0&playsinline=1&rel=0";
 }
 function showEmbed(title,watch,id){
+  document.getElementById("psw1").hidden=true;document.getElementById("psw2").hidden=true;
   document.getElementById("idle").hidden=true;
   var sc=document.getElementById("screen");sc.hidden=false;
   document.getElementById("popen").href=watch;
@@ -357,6 +359,13 @@ function nextText(s){
 function play(i,quiet){
   sel=i;var s=SHOWS[i];if(s.city!=="宜蘭"&&s.city!=="台南"){posterSel=i;renderPosters();}
   showEmbed(s.city+"跨年直播",s.yt,videoId(s));
+  if(s.yt2){
+    var sw1=document.getElementById("psw1"),sw2=document.getElementById("psw2");
+    sw1.hidden=false;sw2.hidden=false;
+    sw1.classList.add("on");sw2.classList.remove("on");
+    sw1.onclick=function(){sw1.classList.add("on");sw2.classList.remove("on");document.getElementById("popen").href=s.yt;startVideo(s.yt.split("v=")[1]);};
+    sw2.onclick=function(){sw2.classList.add("on");sw1.classList.remove("on");document.getElementById("popen").href=s.yt2;startVideo(s.yt2.split("v=")[1]);};
+  }
   document.getElementById("ptitle").textContent="CH "+(i+1)+"・"+s.city+" "+s.name;
   SHOWS.forEach(function(_,j){document.getElementById("ch"+j).classList.toggle("sel",j===i);});
   renderDetail();tick();
